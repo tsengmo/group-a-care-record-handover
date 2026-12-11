@@ -1,0 +1,13 @@
+{
+  "name": "ltc-t1-t5-care-handover-assistant",
+  "version": "1.0.0",
+  "description": "T1+T5 照顧紀錄與交班助理系統（支援 Discord/LINE 群組收集、每日定時彙整、去識別化、SBAR 交班摘要與 Excel 報表匯出）",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "demo": "node --env-file-if-exists=.env scripts/runDemo.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

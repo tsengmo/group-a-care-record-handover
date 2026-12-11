@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T1＋T5 照顧紀錄與交班助理｜瀏覽器展示版</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#ffffff; --primary:#1f4e78; --accent:#2e7d32; --warn:#b71c1c; --border:#dce3ec; }
+    body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 24px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    h1 { color: var(--primary); margin-bottom: 4px; }
+    .subtitle { color: #64748b; margin-bottom: 20px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+    .card h2 { margin-top: 0; font-size: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; }
+    textarea.draft { background: #fafcff; font-size: 13px; }
+    button { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 10px; }
+    button.secondary { background: var(--accent); }
+    button.ghost { background: #e2e8f0; color: #1e293b; }
+    button.danger { background: #f1f5f9; color: var(--warn); border: 1px solid #fecaca; padding: 4px 10px; margin: 0; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-draft { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-urgent { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .disclaimer { background: #fff7ed; border-left: 4px solid #ea580c; padding: 10px 12px; font-size: 13px; margin: 12px 0; }
+    .note { background: #eff6ff; border-left: 4px solid var(--primary); padding: 10px 12px; font-size: 13px; margin: 12px 0; }
+    .item-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fafcff; }
+    .msg-row { border-bottom: 1px solid var(--border); padding: 8px 0; font-size: 13px; }
+    .msg-row:last-child { border-bottom: none; }
+    pre { white-space: pre-wrap; font-family: inherit; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid var(--border); margin: 6px 0; font-size: 13px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .muted { color: #64748b; font-size: 13px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>T1＋T5 照顧紀錄與交班助理系統</h1>
+    <div class="subtitle">Discord / LINE 群組訊息自動去識別化 → T1 三方紀錄草稿 ＋ T5 SBAR 交班摘要 ＋ Excel 報表匯出</div>
+
+    <div class="note">
+      <strong>瀏覽器展示版：</strong>本頁是<strong>純前端離線展示</strong>，核心邏輯（去識別化＋T1 分類草擬＋T5 SBAR 彙整）由伺服器版 <code>src/anonymizer.js</code>、<code>src/aiProcessor.js</code> 的離線規則引擎直接移植而來，可在瀏覽器內即時運作、無須後端。<br>
+      <strong>本頁無法做到：</strong>接收 LINE Webhook、輪詢 Discord 頻道、呼叫 Gemini API、寫入伺服器資料檔、匯出 .xlsx、每日定時排程——這些功能只在 Node.js 伺服器版提供（見下方「伺服器版」說明）。
+    </div>
+
+    <div class="disclaimer">
+      <strong>倫理與核稿原則：</strong>嚴禁輸入長輩真實姓名與病歷；所有 AI 產出皆為草擬稿，須由照服員／護理師／社工審閱確認後方可入檔或發送。本展示版使用範例資料，不含任何真實個案資訊。
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. 新增群組回報訊息（自動去識別化）</h2>
+        <label>來源平台</label>
+        <select id="source">
+          <option value="Discord">Discord 工作群組</option>
+          <option value="LINE">LINE 工作群組</option>
+        </select>
+        <label>發送者代號</label>
+        <input id="sender" value="Staff_A" />
+        <label>時間</label>
+        <input id="timeStr" value="15:30" />
+        <label>群組訊息內容（支援範例快捷填入）</label>
+        <textarea id="msgText" rows="3" placeholder="例如：b照顧的哪位老人吐了"></textarea>
+        <div class="btn-row">
+          <button class="ghost" onclick="fillSample('a今天睡過頭遲到兩小時，預計 10:00 到站支援')">範例：遲到</button>
+          <button class="ghost" onclick="fillSample('b照顧的哪位老人吐了，目前已先協助清潔休息')">範例：嘔吐</button>
+          <button class="ghost" onclick="fillSample('Case_A01 下午喝水 250cc，如廁 2 次，狀況穩定')">範例：日常紀錄</button>
+          <button class="ghost" onclick="fillSample('Case_B03 家屬來電交代今天午餐要吃清淡一點')">範例：家屬交代</button>
+        </div>
+        <button onclick="addMessage()">新增訊息（自動去識別化）</button>
+        <button class="ghost" onclick="loadSamples()">載入 2026-12-09 範例訊息（4 則）</button>
+      </div>
+
+      <div class="card">
+        <h2>2. 每日彙整與報表下載</h2>
+        <p class="muted">瀏覽器版使用內建離線規則引擎彙整（與伺服器版未設定 GEMINI_API_KEY 時相同）。Gemini 潤飾、.xlsx 匯出與定時排程需使用伺服器版。</p>
+        <button class="secondary" onclick="generateReport()">立即彙整 T1+T5 報表</button>
+        <div class="btn-row">
+          <button class="ghost" onclick="downloadJson()">下載報表 JSON</button>
+          <button class="ghost" onclick="downloadCsv()">下載 T1 草稿 CSV</button>
+        </div>
+        <div id="exportStatus" style="margin-top:12px; font-size:13px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h2>去識別化後訊息清單（<span id="msgCount">0</span> 則）</h2>
+      <div id="msgList"><span class="muted">尚無訊息，請新增訊息或載入範例訊息。</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h2>3. T5 結構化 SBAR 交班摘要（AI 草稿・離線規則引擎）</h2>
+      <div id="sbarBox"><span class="muted">尚未彙整，請先新增訊息並點擊「立即彙整 T1+T5 報表」。</span></div>
+    </div>
+
+    <div class="card">
+      <h2>4. T1 三方紀錄草稿與人工確認核稿（Human-in-the-Loop，本機狀態）</h2>
+      <p class="muted">草稿可直接在下方編輯；「人工確認核稿」僅改變本頁顯示狀態，不會寫入伺服器。</p>
+      <div id="itemsBox"><span class="muted">尚無草稿項目。</span></div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>伺服器版（完整功能）</h2>
+      <pre>npm run demo   # 一鍵模擬測試：寫入範例訊息 → 彙整 → 匯出 .xlsx 至 data/exports/
+npm start      # 啟動伺服器與人工審閱面板：http://localhost:3080
+# 環境變數請複製 .env.example 為 .env 後填入（切勿提交真實 .env）：
+# GEMINI_API_KEY（選填）、LINE_CHANNEL_SECRET / LINE_CHANNEL_ACCESS_TOKEN（選填）、
+# DISCORD_BOT_TOKEN / DISCORD_CHANNEL_ID（選填）、PORT（預設 3080）、DAILY_REPORT_TIME（預設 17:00）</pre>
+      <p class="muted">完整說明請見本專案 README.md；原始審閱面板（需搭配伺服器 API）保留於 <code>public/index.html</code>。</p>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+    /* ============================================================
+     * 核心邏輯移植自伺服器版（離線規則引擎，可在瀏覽器執行）：
+     *   - anonymizeMessage        ← src/anonymizer.js
+     *   - classifyAndDraftT1Local ← src/aiProcessor.js
+     *   - buildSbarSummaryLocal   ← src/aiProcessor.js
+     * 瀏覽器版不包含：Gemini API 呼叫、LINE Webhook、Discord 輪詢、
+     * 檔案寫入、.xlsx 匯出、每日排程（皆需 Node.js 伺服器）。
+     * 移植差異：全域 /g 正則以 .test() 判讀前先重設 lastIndex，
+     * 避免 Stateful 正則在連續呼叫時漏判（伺服器版原碼的已知小陷阱）。
+     * ============================================================ */
+
+    var AI_DRAFT_DISCLAIMER = '本內容為 AI 草擬稿，須由專業照服員/護理師/社工審閱確認後方可入檔。';
+
+    /* ---------- 去識別化（src/anonymizer.js） ---------- */
+    var ELDER_CODE_REGEX = /\b(?:Case_)?([A-Z]\d{2,3})\b/gi;
+    var TAIWAN_ID_REGEX = /\b[A-Z][12]\d{8}\b/g;
+    var PHONE_REGEX = /\b09\d{2}[-\s]?\d{3}[-\s]?\d{3}\b/g;
+    var UNNAMED_ELDER_HINTS = [
+      /([一-龥]{1,2})(阿公|阿嬤|爺爺|奶奶|伯伯|婆婆)/g,
+      /(哪位老人|某位長輩|那位長輩|某阿公|某阿嬤)/g
+    ];
+    var STAFF_PREFIX_REGEX = /(?:^|[\s，,、])([a-zA-Z])(?=今天|剛剛|稍早|照顧|請假|遲到|回報)/g;
+
+    function anonymizeMessage(rawText, senderRaw) {
+      rawText = rawText === undefined || rawText === null ? '' : rawText;
+      senderRaw = senderRaw || 'Staff';
+      var flags = [];
+      var detectedCases = [];
+      var seenCases = {};
+      var text = String(rawText).trim();
+
+      // 1. 移除台灣身分證字號與手機號碼
+      TAIWAN_ID_REGEX.lastIndex = 0;
+      if (TAIWAN_ID_REGEX.test(text)) {
+        text = text.replace(TAIWAN_ID_REGEX, '[ID_REDACTED]');
+        flags.push('已遮蔽身分證字號');
+      }
+      PHONE_REGEX.lastIndex = 0;
+      if (PHONE_REGEX.test(text)) {
+        text = text.replace(PHONE_REGEX, '[PHONE_REDACTED]');
+        flags.push('已遮蔽電話號碼');
+      }
+
+      // 2. 標準化長輩代號為 Case_XXX
+      text = text.replace(ELDER_CODE_REGEX, function (_, code) {
+        var normalized = 'Case_' + code.toUpperCase();
+        if (!seenCases[normalized]) { seenCases[normalized] = true; detectedCases.push(normalized); }
+        return normalized;
+      });
+
+      // 3. 偵測未指名代號或帶姓氏的長輩稱呼
+      var needsCaseClarification = false;
+      UNNAMED_ELDER_HINTS.forEach(function (pattern) {
+        pattern.lastIndex = 0;
+        if (pattern.test(text)) {
+          needsCaseClarification = true;
+          text = text.replace(pattern, function (match) {
+            if (match.indexOf('哪位') !== -1 || match.indexOf('某') !== -1) return '[待確認個案代號]';
+            return '[去識別化長輩]';
+          });
+          flags.push('含未標準化長輩稱呼，已標記待核對代號');
+        }
+      });
+
+      // 4. 標準化工作人員代稱（例如 a -> Staff_A）
+      text = text.replace(STAFF_PREFIX_REGEX, function (full, letter) {
+        return full.replace(letter, 'Staff_' + letter.toUpperCase());
+      });
+
+      // 5. 發送者名稱去識別化
+      var anonymizedSender = /^Staff_/i.test(senderRaw)
+        ? senderRaw
+        : 'Staff_' + String(senderRaw).slice(0, 2).toUpperCase();
+
+      return {
+        anonymizedText: text,
+        anonymizedSender: anonymizedSender,
+        detectedCases: detectedCases,
+        needsCaseClarification: needsCaseClarification,
+        flags: flags
+      };
+    }
+
+    /* ---------- T1 分類與三方草稿（src/aiProcessor.js） ---------- */
+    function classifyAndDraftT1Local(msg) {
+      var text = msg.anonymizedText || '';
+      var caseLabel =
+        msg.detectedCases && msg.detectedCases.length > 0
+          ? msg.detectedCases.join('、')
+          : msg.needsCaseClarification
+            ? '[待確認個案代號]'
+            : '全體／行政';
+
+      var isAttendance = /(睡過頭|遲到|請假|代班|調班|休假)/.test(text);
+      var isUrgent = /(吐了|嘔吐|跌倒|低血糖|發燒|受傷|血壓高|送醫|意識)/.test(text);
+      var isFamilyNote = /(家屬|女兒|兒子|太太|先生|交代|來電|詢問|清淡)/.test(text);
+      var isRoutineCare = /(喝水|飲水|cc|ml|如廁|上廁所|用餐|午睡|復能|穩定)/.test(text);
+
+      if (isAttendance) {
+        return {
+          category: '人員出勤與行政提醒', severity: '行政異動', caseId: 'N/A（人員行政）',
+          careLogDraft: '（行政出勤異動，不寫入長輩照顧日誌）',
+          nursingNoteDraft: '（無須寫入護理紀錄，請確認當班照護人力調度）',
+          shiftHandoverDraft: '[人員異動] ' + text + '；請主管與接班人員確認當班人力支援狀況。',
+          familyMessageDraft: '', needsFollowUp: true, followUpAction: '確認代班人力與補簽到流程'
+        };
+      }
+      if (isUrgent) {
+        var symptomHint = /吐/.test(text) ? '出現嘔吐情形'
+          : /跌倒/.test(text) ? '發生跌倒風險事件' : '出現突發身體不適';
+        return {
+          category: '突發照顧事件', severity: '高（須優先追蹤）', caseId: caseLabel,
+          careLogDraft: msg.timeStr + ' ' + caseLabel + ' ' + symptomHint + '（原始回報：' + text + '），已立即協助清潔與安撫，持續觀察精神與進食情形。',
+          nursingNoteDraft: msg.timeStr + ' ' + caseLabel + ' ' + symptomHint + '。建議量測並複檢生命徵象（體溫、血壓、脈搏），觀察後續飲水與進食耐受度；若持續異常應依機構緊急流程通報護理師與家屬。',
+          shiftHandoverDraft: '[高優先追蹤] ' + caseLabel + ' 於 ' + msg.timeStr + ' ' + symptomHint + '，請下一班/護理師密切追蹤生命徵象與後續狀況（請核對實際個案代號）。',
+          familyMessageDraft: '您好，今日 ' + msg.timeStr + ' 機構同仁觀察到 ' + caseLabel + ' 有' + symptomHint + '，現場已第一時間協助清潔安撫並持續觀察生命徵象。目前狀況由照護團隊密切留意中，後續若有進一步情形將隨時向您聯繫說明。',
+          needsFollowUp: true, followUpAction: '核對個案代號、複測生命徵象、由護理師/社工確認後決定是否通知家屬'
+        };
+      }
+      if (isFamilyNote) {
+        return {
+          category: '家屬交代與聯繫', severity: '一般追蹤', caseId: caseLabel,
+          careLogDraft: msg.timeStr + ' 記錄家屬交代事項（' + caseLabel + '）：' + text + '。',
+          nursingNoteDraft: caseLabel + ' 家屬聯繫備註：' + text + '，已轉知供餐與照護團隊配合。',
+          shiftHandoverDraft: '[家屬交代] ' + caseLabel + '：' + text + '，請各時段照服員與備餐人員配合留意。',
+          familyMessageDraft: '您好，機構已收到您針對 ' + caseLabel + ' 的交代事項（' + text + '），已轉知照護團隊於今日服務中配合留意，請您放心。',
+          needsFollowUp: true, followUpAction: '確認跨班人員皆已知悉家屬交代事項'
+        };
+      }
+      if (isRoutineCare) {
+        return {
+          category: '日常照顧紀錄（T1）', severity: '正常', caseId: caseLabel,
+          careLogDraft: msg.timeStr + ' ' + caseLabel + ' 日常照顧紀錄：' + text + '。',
+          nursingNoteDraft: caseLabel + ' 日間精神與基本生理功能穩定（' + text + '），維持常規照護。',
+          shiftHandoverDraft: caseLabel + '：日間狀況穩定（' + text + '），無特殊異常。',
+          familyMessageDraft: '您好，今日 ' + caseLabel + ' 在機構參與活動與日常作息穩定（' + text + '），特此向您報平安。',
+          needsFollowUp: false, followUpAction: ''
+        };
+      }
+      return {
+        category: '一般群組訊息', severity: '低', caseId: caseLabel,
+        careLogDraft: msg.timeStr + ' 群組備註：' + text,
+        nursingNoteDraft: '（一般溝通訊息，無須入護理紀錄）',
+        shiftHandoverDraft: '[備註] ' + text,
+        familyMessageDraft: '', needsFollowUp: false, followUpAction: ''
+      };
+    }
+
+    /* ---------- T5 SBAR 彙整（src/aiProcessor.js） ---------- */
+    function buildSbarSummaryLocal(dateStr, draftedItems) {
+      var urgentItems = draftedItems.filter(function (d) { return d.category === '突發照顧事件'; });
+      var attendanceItems = draftedItems.filter(function (d) { return d.category === '人員出勤與行政提醒'; });
+      var familyItems = draftedItems.filter(function (d) { return d.category === '家屬交代與聯繫'; });
+      var routineItems = draftedItems.filter(function (d) { return d.category === '日常照顧紀錄（T1）'; });
+
+      var situationParts = [];
+      if (urgentItems.length > 0) {
+        situationParts.push('今日（' + dateStr + '）共發生 ' + urgentItems.length + ' 件突發照顧事件：' +
+          urgentItems.map(function (i) { return i.caseId + '（' + i.anonymizedText + '）'; }).join('；') + '。');
+      } else {
+        situationParts.push('今日（' + dateStr + '）機構長輩整體狀況穩定，無突發照顧事件。');
+      }
+      if (attendanceItems.length > 0) {
+        situationParts.push('另有人員出勤異動 ' + attendanceItems.length + ' 筆：' +
+          attendanceItems.map(function (i) { return i.anonymizedText; }).join('；') + '。');
+      }
+
+      var backgroundParts = [
+        '當日群組共收斂 ' + draftedItems.length + ' 則有效工作訊息（日常照顧 ' + routineItems.length +
+        ' 筆、家屬交代 ' + familyItems.length + ' 筆、突發事件 ' + urgentItems.length +
+        ' 筆、出勤異動 ' + attendanceItems.length + ' 筆）。'
+      ];
+      if (familyItems.length > 0) {
+        backgroundParts.push('家屬特別交代：' +
+          familyItems.map(function (i) { return i.caseId + ' - ' + i.anonymizedText; }).join('；') + '。');
+      }
+
+      var assessmentParts = [];
+      if (urgentItems.length > 0) {
+        assessmentParts.push('突發事件個案（' + urgentItems.map(function (i) { return i.caseId; }).join('、') +
+          '）須列為交班最高優先觀察對象，並確認是否有未標記個案代號之情形（註：系統僅提供趨勢與觀察提醒，不作醫療診斷）。');
+      } else {
+        assessmentParts.push('多數個案飲食、如廁與精神狀況維持平日基準，僅須依差異式紀錄補充個別變動。');
+      }
+
+      var recommendations = [];
+      urgentItems.forEach(function (i) { recommendations.push('[追蹤] ' + i.caseId + '：' + i.followUpAction + '。'); });
+      attendanceItems.forEach(function (i) { recommendations.push('[行政] ' + i.anonymizedText + '：' + i.followUpAction + '。'); });
+      familyItems.forEach(function (i) { recommendations.push('[家屬] ' + i.caseId + '：' + i.followUpAction + '。'); });
+      if (recommendations.length === 0) recommendations.push('維持常規照護與交班核對流程。');
+
+      return {
+        date: dateStr,
+        situation: situationParts.join(' '),
+        background: backgroundParts.join(' '),
+        assessment: assessmentParts.join(' '),
+        recommendation: recommendations.join('\n'),
+        disclaimer: AI_DRAFT_DISCLAIMER
+      };
+    }
+
+    /* ---------- 內建範例資料（與 scripts/runDemo.js、data/messages/2026-12-09.json 相同情境） ---------- */
+    var SAMPLE_MESSAGES = [
+      { source: 'LINE', sender: 'Staff_A', timeStr: '08:15', text: 'a今天睡過頭遲到兩小時，預計 10:00 到站支援' },
+      { source: 'Discord', sender: 'Staff_B', timeStr: '10:30', text: 'Case_A01 上午喝水 250cc，有去上廁所一次，情緒穩定' },
+      { source: 'LINE', sender: 'Staff_C', timeStr: '11:20', text: 'Case_B03 家屬來電交代今天午餐要吃清淡一點' },
+      { source: 'Discord', sender: 'Staff_B', timeStr: '14:40', text: 'b照顧的哪位老人吐了，目前已先協助清潔休息' }
+    ];
+
+    /* ---------- 瀏覽器版狀態與介面 ---------- */
+    var messages = [];
+    var currentReport = null;
+    var msgSeq = 0;
+
+    function esc(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function todayStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function addRawMessage(source, sender, timeStr, text) {
+      var anon = anonymizeMessage(text, sender);
+      msgSeq += 1;
+      var rec = {
+        id: 'msg_demo_' + msgSeq,
+        dateStr: todayStr(),
+        timeStr: timeStr || new Date().toTimeString().slice(0, 5),
+        source: source,
+        anonymizedSender: anon.anonymizedSender,
+        anonymizedText: anon.anonymizedText,
+        detectedCases: anon.detectedCases,
+        needsCaseClarification: anon.needsCaseClarification,
+        anonymizeFlags: anon.flags
+      };
+      messages.push(rec);
+      return rec;
+    }
+
+    function fillSample(txt) { document.getElementById('msgText').value = txt; }
+
+    function addMessage() {
+      var source = document.getElementById('source').value;
+      var sender = document.getElementById('sender').value;
+      var timeStr = document.getElementById('timeStr').value;
+      var text = document.getElementById('msgText').value.trim();
+      if (!text) { alert('請輸入訊息內容'); return; }
+      addRawMessage(source, sender, timeStr, text);
+      document.getElementById('msgText').value = '';
+      renderMessages();
+    }
+
+    function loadSamples() {
+      SAMPLE_MESSAGES.forEach(function (m) { addRawMessage(m.source, m.sender, m.timeStr, m.text); });
+      renderMessages();
+    }
+
+    function removeMessage(id) {
+      messages = messages.filter(function (m) { return m.id !== id; });
+      renderMessages();
+    }
+
+    function renderMessages() {
+      document.getElementById('msgCount').textContent = messages.length;
+      var box = document.getElementById('msgList');
+      if (messages.length === 0) {
+        box.innerHTML = '<span class="muted">尚無訊息，請新增訊息或載入範例訊息。</span>';
+        return;
+      }
+      box.innerHTML = messages.map(function (m) {
+        var tags = [];
+        if (m.detectedCases.length) tags.push('<span class="badge badge-info">' + esc(m.detectedCases.join('、')) + '</span>');
+        if (m.needsCaseClarification) tags.push('<span class="badge badge-urgent">⚠ 須人工確認個案代號</span>');
+        m.anonymizeFlags.forEach(function (f) { tags.push('<span class="badge badge-draft">' + esc(f) + '</span>'); });
+        return '<div class="msg-row"><div style="display:flex; justify-content:space-between; gap:8px;">' +
+          '<div><strong>[' + esc(m.timeStr) + '] ' + esc(m.source) + '｜' + esc(m.anonymizedSender) + '</strong> ' + tags.join(' ') + '</div>' +
+          '<button class="danger" onclick="removeMessage(\'' + m.id + '\')">刪除</button></div>' +
+          '<div>' + esc(m.anonymizedText) + '</div></div>';
+      }).join('');
+    }
+
+    function generateReport() {
+      if (messages.length === 0) { alert('請先新增訊息或載入範例訊息'); return; }
+      var dateStr = todayStr();
+      var draftedItems = messages.map(function (msg) {
+        var t1 = classifyAndDraftT1Local(msg);
+        return {
+          id: msg.id, source: msg.source, timeStr: msg.timeStr,
+          anonymizedSender: msg.anonymizedSender, anonymizedText: msg.anonymizedText,
+          needsCaseClarification: msg.needsCaseClarification,
+          reviewStatus: 'DRAFT（待人工審閱）', reviewer: '', careLogDraft: t1.careLogDraft,
+          nursingNoteDraft: t1.nursingNoteDraft, shiftHandoverDraft: t1.shiftHandoverDraft,
+          familyMessageDraft: t1.familyMessageDraft, category: t1.category, severity: t1.severity,
+          caseId: t1.caseId, needsFollowUp: t1.needsFollowUp, followUpAction: t1.followUpAction
+        };
+      });
+      var sbar = buildSbarSummaryLocal(dateStr, draftedItems);
+      currentReport = {
+        date: dateStr, generatedAt: new Date().toISOString(),
+        aiMode: 'local-rule-engine（瀏覽器展示版）', disclaimer: AI_DRAFT_DISCLAIMER,
+        items: draftedItems, sbar: sbar
+      };
+      renderReport(currentReport);
+      document.getElementById('exportStatus').textContent = '✅ 已彙整 ' + draftedItems.length + ' 則訊息（離線規則引擎；未呼叫 Gemini API）。';
+    }
+
+    function renderReport(report) {
+      var sbar = report.sbar;
+      document.getElementById('sbarBox').innerHTML =
+        '<pre><strong>S (情境)：</strong>' + esc(sbar.situation) +
+        '\n<strong>B (背景)：</strong>' + esc(sbar.background) +
+        '\n<strong>A (評估)：</strong>' + esc(sbar.assessment) +
+        '\n<strong>R (建議)：</strong>\n' + esc(sbar.recommendation) +
+        '\n<em>※ ' + esc(sbar.disclaimer) + '</em></pre>' +
+        '<div class="muted">AI 模式：' + esc(report.aiMode) + '｜產生時間：' + esc(report.generatedAt) + '</div>';
+
+      document.getElementById('itemsBox').innerHTML = report.items.map(function (i, idx) {
+        return '<div class="item-box">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+          '<div><strong>[' + esc(i.timeStr) + '] ' + esc(i.source) + '｜' + esc(i.category) + '</strong> ' +
+          '<span class="badge ' + (i.reviewStatus.indexOf('APPROVED') === 0 ? 'badge-ok' : 'badge-draft') + '">' + esc(i.reviewStatus) + '</span> ' +
+          (i.needsCaseClarification ? '<span class="badge badge-urgent">⚠ 須人工確認個案代號</span>' : '') + '</div>' +
+          '<button onclick="approveItem(' + idx + ')" style="margin:0;">人工確認核稿</button></div>' +
+          '<div style="font-size:13px; color:#475569; margin-top:6px;">去識別化原文：' + esc(i.anonymizedText) + (i.followUpAction ? '｜追蹤事項：' + esc(i.followUpAction) : '') + '</div>' +
+          '<label>照顧日誌草稿</label><textarea class="draft" rows="2" onchange="editDraft(' + idx + ', \'careLogDraft\', this.value)">' + esc(i.careLogDraft) + '</textarea>' +
+          '<label>護理紀錄草稿</label><textarea class="draft" rows="2" onchange="editDraft(' + idx + ', \'nursingNoteDraft\', this.value)">' + esc(i.nursingNoteDraft) + '</textarea>' +
+          '<label>交班事項草稿</label><textarea class="draft" rows="2" onchange="editDraft(' + idx + ', \'shiftHandoverDraft\', this.value)">' + esc(i.shiftHandoverDraft) + '</textarea>' +
+          (i.familyMessageDraft ? '<label>家屬訊息草稿</label><textarea class="draft" rows="2" onchange="editDraft(' + idx + ', \'familyMessageDraft\', this.value)">' + esc(i.familyMessageDraft) + '</textarea>' : '') +
+          '</div>';
+      }).join('');
+    }
+
+    function editDraft(idx, field, value) {
+      if (currentReport && currentReport.items[idx]) currentReport.items[idx][field] = value;
+    }
+
+    function approveItem(idx) {
+      if (!currentReport) return;
+      var item = currentReport.items[idx];
+      var reviewer = prompt('請輸入審閱人員職稱或代號（例如：護理師）：', '護理師');
+      if (!reviewer) return;
+      item.reviewStatus = 'APPROVED（已人工確認）';
+      item.reviewer = reviewer;
+      item.reviewedAt = new Date().toISOString();
+      renderReport(currentReport);
+    }
+
+    function downloadBlob(filename, content, mime) {
+      var blob = new Blob([content], { type: mime + ';charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    function downloadJson() {
+      if (!currentReport) { alert('請先產生報表'); return; }
+      downloadBlob(currentReport.date + '_report.json', JSON.stringify(currentReport, null, 2), 'application/json');
+    }
+
+    function downloadCsv() {
+      if (!currentReport) { alert('請先產生報表'); return; }
+      var q = function (v) { return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"'; };
+      var rows = [['時間', '個案代號', '事件分類', 'T1_照顧日誌草稿', 'T1_護理紀錄草稿', 'T1_交班事項草稿', '家屬訊息草稿', '審閱狀態', '審閱人']];
+      currentReport.items.forEach(function (i) {
+        rows.push([i.timeStr, i.caseId, i.category, i.careLogDraft, i.nursingNoteDraft, i.shiftHandoverDraft, i.familyMessageDraft, i.reviewStatus, i.reviewer || '']);
+      });
+      downloadBlob(currentReport.date + '_care_drafts.csv', '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n'), 'text/csv');
+    }
+
+    renderMessages();
+  </script>
+</body>
+</html>

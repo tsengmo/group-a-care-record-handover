@@ -1,0 +1,102 @@
+[
+  {
+    "id": "msg_1796812253804_1",
+    "dateStr": "2026-12-09",
+    "timeStr": "08:15",
+    "source": "LINE",
+    "anonymizedSender": "Staff_A",
+    "anonymizedText": "Staff_A今天睡過頭遲到兩小時，預計 10:00 到站支援",
+    "detectedCases": [],
+    "needsCaseClarification": false,
+    "anonymizeFlags": []
+  },
+  {
+    "id": "msg_1796812253807_2",
+    "dateStr": "2026-12-09",
+    "timeStr": "10:30",
+    "source": "Discord",
+    "anonymizedSender": "Staff_B",
+    "anonymizedText": "Case_A01 上午喝水 250cc，有去上廁所一次，情緒穩定",
+    "detectedCases": [
+      "Case_A01"
+    ],
+    "needsCaseClarification": false,
+    "anonymizeFlags": []
+  },
+  {
+    "id": "msg_1796812253808_3",
+    "dateStr": "2026-12-09",
+    "timeStr": "11:20",
+    "source": "LINE",
+    "anonymizedSender": "Staff_C",
+    "anonymizedText": "Case_B03 家屬來電交代今天午餐要吃清淡一點",
+    "detectedCases": [
+      "Case_B03"
+    ],
+    "needsCaseClarification": false,
+    "anonymizeFlags": []
+  },
+  {
+    "id": "msg_1796812253809_4",
+    "dateStr": "2026-12-09",
+    "timeStr": "14:40",
+    "source": "Discord",
+    "anonymizedSender": "Staff_B",
+    "anonymizedText": "Staff_B照顧的[待確認個案代號]吐了，目前已先協助清潔休息",
+    "detectedCases": [],
+    "needsCaseClarification": true,
+    "anonymizeFlags": [
+      "含未標準化長輩稱呼，已標記待核對代號"
+    ]
+  },
+  {
+    "id": "msg_1796814013341_5",
+    "dateStr": "2026-12-09",
+    "timeStr": "08:15",
+    "source": "LINE",
+    "anonymizedSender": "Staff_A",
+    "anonymizedText": "Staff_A今天睡過頭遲到兩小時，預計 10:00 到站支援",
+    "detectedCases": [],
+    "needsCaseClarification": false,
+    "anonymizeFlags": []
+  },
+  {
+    "id": "msg_1796814013342_6",
+    "dateStr": "2026-12-09",
+    "timeStr": "10:30",
+    "source": "Discord",
+    "anonymizedSender": "Staff_B",
+    "anonymizedText": "Case_A01 上午喝水 250cc，有去上廁所一次，情緒穩定",
+    "detectedCases": [
+      "Case_A01"
+    ],
+    "needsCaseClarification": false,
+    "anonymizeFlags": []
+  },
+  {
+    "id": "msg_1796814013344_7",
+    "dateStr": "2026-12-09",
+    "timeStr": "11:20",
+    "source": "LINE",
+    "anonymizedSender": "Staff_C",
+    "anonymizedText": "Case_B03 家屬來電交代今天午餐要吃清淡一點",
+    "detectedCases": [
+      "Case_B03"
+    ],
+    "needsCaseClarification": false,
+    "anonymizeFlags": []
+  },
+  {
+    "id": "msg_1796814013346_8",
+    "dateStr": "2026-12-09",
+    "timeStr": "14:40",
+    "source": "Discord",
+    "anonymizedSender": "Staff_B",
+    "anonymizedText": "Staff_B照顧的[待確認個案代號]吐了，目前已先協助清潔休息",
+    "detectedCases": [],
+    "needsCaseClarification": true,
+    "anonymizeFlags": [
+      "含未標準化長輩稱呼，已標記待核對代號"
+    ]
+  }
+]
