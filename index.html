@@ -84,77 +84,94 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
 .app-main button{width:100%;margin-bottom:8px}
 }
 </style>
+<style id="inner-icons">
+/* ---- 儀表板內部圖示（inline SVG，離線可用，僅外觀） ---- */
+.ii{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft,#eef2ff);color:var(--accent,#334155);margin-right:9px;vertical-align:-9px}
+.ii svg{width:19px;height:19px;display:block}
+.app-main h1 .ii,.app-main h2 .ii{width:34px;height:34px;border-radius:10px;vertical-align:-10px}
+.app-main h1 .ii svg,.app-main h2 .ii svg{width:21px;height:21px}
+.app-main h3 .ii{width:28px;height:28px;vertical-align:-8px}
+.app-main button .ii{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.2);color:#fff;margin-right:7px;vertical-align:-7px}
+.app-main button .ii svg{width:16px;height:16px}
+.app-main label .ii{width:24px;height:24px;border-radius:7px;margin-right:6px;vertical-align:-7px}
+.app-main label .ii svg{width:15px;height:15px}
+.app-main .stat .ii,.app-main .count .ii{width:32px;height:32px;margin:0 0 6px}
+.app-main .info .ii,.app-main .note .ii{width:26px;height:26px;vertical-align:-8px}
+.app-main .info>div{margin:2px 0}
+.app-main .sub .ii{width:26px;height:26px}
+@media (max-width:640px){.ii{width:27px;height:27px}.app-main h1 .ii,.app-main h2 .ii{width:30px;height:30px}}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 5h12l6 6v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M26 5v6h6"/><path d="M17 24h12M17 30h8"/><path d="M36 15a7 7 0 1 1-2 9.5"/><path d="M34 12v5h-5"/></svg></div><div class="app-titles"><div class="app-name">T1＋T5 照顧紀錄與交班助理</div><div class="app-sub">115 智慧雨林人才培育計畫 · A組</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
 <main class="app-main">
   <div class="container">
-    <h1>T1＋T5 照顧紀錄與交班助理系統</h1>
+    <h1><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>T1＋T5 照顧紀錄與交班助理系統</h1>
     <div class="subtitle">Discord / LINE 群組訊息自動去識別化 → T1 三方紀錄草稿 ＋ T5 SBAR 交班摘要 ＋ Excel 報表匯出</div>
 
     <div class="note">
-      <strong>瀏覽器展示版：</strong>本頁是<strong>純前端離線展示</strong>，核心邏輯（去識別化＋T1 分類草擬＋T5 SBAR 彙整）由伺服器版 <code>src/anonymizer.js</code>、<code>src/aiProcessor.js</code> 的離線規則引擎直接移植而來，可在瀏覽器內即時運作、無須後端。<br>
+      <span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 4 14L16 12h5"/></svg></span><strong>瀏覽器展示版：</strong>本頁是<strong>純前端離線展示</strong>，核心邏輯（去識別化＋T1 分類草擬＋T5 SBAR 彙整）由伺服器版 <code>src/anonymizer.js</code>、<code>src/aiProcessor.js</code> 的離線規則引擎直接移植而來，可在瀏覽器內即時運作、無須後端。<br>
       <strong>本頁無法做到：</strong>接收 LINE Webhook、輪詢 Discord 頻道、呼叫 Gemini API、寫入伺服器資料檔、匯出 .xlsx、每日定時排程——這些功能只在 Node.js 伺服器版提供（見下方「伺服器版」說明）。
     </div>
 
     <div class="disclaimer">
-      <strong>倫理與核稿原則：</strong>嚴禁輸入長輩真實姓名與病歷；所有 AI 產出皆為草擬稿，須由照服員／護理師／社工審閱確認後方可入檔或發送。本展示版使用範例資料，不含任何真實個案資訊。
+      <span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 4 14L16 12h5"/></svg></span><strong>倫理與核稿原則：</strong>嚴禁輸入長輩真實姓名與病歷；所有 AI 產出皆為草擬稿，須由照服員／護理師／社工審閱確認後方可入檔或發送。本展示版使用範例資料，不含任何真實個案資訊。
     </div>
 
     <div class="grid">
       <div class="card">
-        <h2>1. 新增群組回報訊息（自動去識別化）</h2>
-        <label>來源平台</label>
+        <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>1. 新增群組回報訊息（自動去識別化）</h2>
+        <label><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span>來源平台</label>
         <select id="source">
           <option value="Discord">Discord 工作群組</option>
           <option value="LINE">LINE 工作群組</option>
         </select>
-        <label>發送者代號</label>
+        <label><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>發送者代號</label>
         <input id="sender" value="Staff_A" />
-        <label>時間</label>
+        <label><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>時間</label>
         <input id="timeStr" value="15:30" />
-        <label>群組訊息內容（支援範例快捷填入）</label>
+        <label><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>群組訊息內容（支援範例快捷填入）</label>
         <textarea id="msgText" rows="3" placeholder="例如：b照顧的哪位老人吐了"></textarea>
         <div class="btn-row">
-          <button class="ghost" onclick="fillSample('a今天睡過頭遲到兩小時，預計 10:00 到站支援')">範例：遲到</button>
-          <button class="ghost" onclick="fillSample('b照顧的哪位老人吐了，目前已先協助清潔休息')">範例：嘔吐</button>
-          <button class="ghost" onclick="fillSample('Case_A01 下午喝水 250cc，如廁 2 次，狀況穩定')">範例：日常紀錄</button>
-          <button class="ghost" onclick="fillSample('Case_B03 家屬來電交代今天午餐要吃清淡一點')">範例：家屬交代</button>
+          <button class="ghost" onclick="fillSample('a今天睡過頭遲到兩小時，預計 10:00 到站支援')"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>範例：遲到</button>
+          <button class="ghost" onclick="fillSample('b照顧的哪位老人吐了，目前已先協助清潔休息')"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>範例：嘔吐</button>
+          <button class="ghost" onclick="fillSample('Case_A01 下午喝水 250cc，如廁 2 次，狀況穩定')"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>範例：日常紀錄</button>
+          <button class="ghost" onclick="fillSample('Case_B03 家屬來電交代今天午餐要吃清淡一點')"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>範例：家屬交代</button>
         </div>
-        <button onclick="addMessage()">新增訊息（自動去識別化）</button>
-        <button class="ghost" onclick="loadSamples()">載入 2026-12-09 範例訊息（4 則）</button>
+        <button onclick="addMessage()"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>新增訊息（自動去識別化）</button>
+        <button class="ghost" onclick="loadSamples()"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>載入 2026-12-09 範例訊息（4 則）</button>
       </div>
 
       <div class="card">
-        <h2>2. 每日彙整與報表下載</h2>
+        <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>2. 每日彙整與報表下載</h2>
         <p class="muted">瀏覽器版使用內建離線規則引擎彙整（與伺服器版未設定 GEMINI_API_KEY 時相同）。Gemini 潤飾、.xlsx 匯出與定時排程需使用伺服器版。</p>
-        <button class="secondary" onclick="generateReport()">立即彙整 T1+T5 報表</button>
+        <button class="secondary" onclick="generateReport()"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>立即彙整 T1+T5 報表</button>
         <div class="btn-row">
-          <button class="ghost" onclick="downloadJson()">下載報表 JSON</button>
-          <button class="ghost" onclick="downloadCsv()">下載 T1 草稿 CSV</button>
+          <button class="ghost" onclick="downloadJson()"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>下載報表 JSON</button>
+          <button class="ghost" onclick="downloadCsv()"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>下載 T1 草稿 CSV</button>
         </div>
         <div id="exportStatus" style="margin-top:12px; font-size:13px;"></div>
       </div>
     </div>
 
     <div class="card" style="margin-bottom:16px;">
-      <h2>去識別化後訊息清單（<span id="msgCount">0</span> 則）</h2>
+      <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>去識別化後訊息清單（<span id="msgCount">0</span> 則）</h2>
       <div id="msgList"><span class="muted">尚無訊息，請新增訊息或載入範例訊息。</span></div>
     </div>
 
     <div class="card" style="margin-bottom:16px;">
-      <h2>3. T5 結構化 SBAR 交班摘要（AI 草稿・離線規則引擎）</h2>
+      <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>3. T5 結構化 SBAR 交班摘要（AI 草稿・離線規則引擎）</h2>
       <div id="sbarBox"><span class="muted">尚未彙整，請先新增訊息並點擊「立即彙整 T1+T5 報表」。</span></div>
     </div>
 
     <div class="card">
-      <h2>4. T1 三方紀錄草稿與人工確認核稿（Human-in-the-Loop，本機狀態）</h2>
+      <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span>4. T1 三方紀錄草稿與人工確認核稿（Human-in-the-Loop，本機狀態）</h2>
       <p class="muted">草稿可直接在下方編輯；「人工確認核稿」僅改變本頁顯示狀態，不會寫入伺服器。</p>
       <div id="itemsBox"><span class="muted">尚無草稿項目。</span></div>
     </div>
 
     <div class="card" style="margin-top:16px;">
-      <h2>伺服器版（完整功能）</h2>
+      <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>伺服器版（完整功能）</h2>
       <pre>npm run demo   # 一鍵模擬測試：寫入範例訊息 → 彙整 → 匯出 .xlsx 至 data/exports/
 npm start      # 啟動伺服器與人工審閱面板：http://localhost:3080
 # 環境變數請複製 .env.example 為 .env 後填入（切勿提交真實 .env）：
