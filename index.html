@@ -128,6 +128,14 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
   .app-main .badge{font-size:22px}
 }
 </style>
+<style>/* desktop-v2: table/section cards span full width */
+@media (min-width:1024px){
+  .app-main>.card:has(table),.app-main>.panel:has(table),
+  .app-main>h2+.card,.app-main>h2+.panel{grid-column:1/-1}
+  .app-main:has(>.card table)>.card,.app-main:has(>.panel table)>.panel{grid-column:1/-1}
+}
+.app-main .card:has(table),.app-main .panel:has(table){overflow-x:auto}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 5h12l6 6v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M26 5v6h6"/><path d="M17 24h12M17 30h8"/><path d="M36 15a7 7 0 1 1-2 9.5"/><path d="M34 12v5h-5"/></svg></div><div class="app-titles"><div class="app-name">T1＋T5 照顧紀錄與交班助理</div><div class="app-sub">115 智慧雨林人才培育計畫 · A組</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
