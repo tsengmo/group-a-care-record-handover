@@ -103,3 +103,8 @@ npm start
 - **訊息來源**：LINE Messaging API Webhook、Discord Bot REST API、網頁手動模擬
 - **報表**：自研 OpenXML 產生器（`src/xlsxWriter.js`），輸出 5 個工作表：群組原始訊息（去識別化）、T1 照顧日誌與護理草稿、T5 SBAR 交班摘要、T5 家屬訊息草稿、人員出勤與行政提醒
 - **資料儲存**：本機 JSON 檔案（`data/messages/`、`data/reports/`、`data/exports/`）
+
+## 展示與下載
+
+- 線上展示（GitHub Pages）：https://tsengmo.github.io/group-a-care-record-handover/
+- 下載最新版（APK／EXE）：https://github.com/tsengmo/group-a-care-record-handover/releases/latest
