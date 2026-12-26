@@ -104,6 +104,14 @@ npm start
 - **報表**：自研 OpenXML 產生器（`src/xlsxWriter.js`），輸出 5 個工作表：群組原始訊息（去識別化）、T1 照顧日誌與護理草稿、T5 SBAR 交班摘要、T5 家屬訊息草稿、人員出勤與行政提醒
 - **資料儲存**：本機 JSON 檔案（`data/messages/`、`data/reports/`、`data/exports/`）
 
+## 台語語音模組（Breeze 4 整合方向）
+
+老人長照場域很多長輩習慣講台語。本專案規劃整合 **Breeze 4** 台語語音辨識（台大學生發起、聯發創新基地與聯發科教育基金會支持的台語 ASR 共創計畫）：長輩用台語口述、辨識成文字後，串接 T1 照顧紀錄與 T5 交班摘要，一條龍從台語口述到紀錄與交班草稿。
+
+- 計畫介紹：https://mashdigi.com/breeze-4-taiwanese-ai-project/
+- **整合方式**：模型本體不塞進本 repo，改用 API 呼叫或官方下載連結取得模型後推論；本專案只負責錄音、接收辨識文字與後續處理。
+- **狀態**：待 Breeze 4 釋出可用模型／API 後接上，目前功能不受影響。
+
 ## 展示與下載
 
 - 線上展示（GitHub Pages）：https://tsengmo.github.io/group-a-care-record-handover/
